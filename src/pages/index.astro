@@ -1,0 +1,135 @@
+---
+import Base from "../layouts/Base.astro";
+import MarkMotif from "../components/MarkMotif.astro";
+import Showcase from "../components/Showcase.astro";
+---
+
+<Base
+  title="Arc Alter"
+  description="Arc Alter is a digital studio for web, brand, and AI. Websites, identity systems, and practical tools, scoped per project."
+  path="/"
+>
+  <section class="hero">
+    <MarkMotif />
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="label">Arc Alter LLC</p>
+        <h1>A digital studio for web, brand, and AI.</h1>
+        <p class="lede">
+          Arc Alter designs websites, brand systems, and practical AI tools, and holds that work to one standard.
+        </p>
+        <div class="button-row">
+          <a class="button button-primary" href="/contact">Start a project</a>
+          <a class="button button-secondary" href="/work">View capabilities</a>
+        </div>
+      </div>
+      <aside class="hero-aside">
+        <p class="label">What we take on</p>
+        <p>Marketing sites, storefronts, brand systems, custom web tools, and AI assistants.</p>
+        <p>Clients own the code and the domain. Care continues after launch.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">What we do</p>
+        <h2>Three practices. One studio.</h2>
+        <p class="lede">The site, the identity, and the tools are designed as one system.</p>
+      </div>
+      <div class="practice-list">
+        <article class="practice">
+          <p class="label">01</p>
+          <h3>Web</h3>
+          <p>Sites, storefronts, and web applications. Migrations from Squarespace or Wix to modern hosting.</p>
+        </article>
+        <article class="practice">
+          <p class="label">02</p>
+          <h3>Brand</h3>
+          <p>Logos, brand kits, and social assets that stay consistent after launch.</p>
+        </article>
+        <article class="practice">
+          <p class="label">03</p>
+          <h3>AI</h3>
+          <p>Assistants, workflow automation, and content tools built around existing operations.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">How we work</p>
+        <h2>Discover, design, build, care.</h2>
+        <p class="lede">Each stage ends with a review. Structure is approved before the build begins.</p>
+      </div>
+      <div class="process">
+        <article class="process-step">
+          <p class="label">01</p>
+          <h3>Discover</h3>
+          <p>Audience, constraints, and the job the site or system must do.</p>
+        </article>
+        <article class="process-step">
+          <p class="label">02</p>
+          <h3>Design</h3>
+          <p>Structure, type, and interface. Review comes before the build.</p>
+        </article>
+        <article class="process-step">
+          <p class="label">03</p>
+          <h3>Build</h3>
+          <p>Fast pages, accessible markup, and QA on desktop and mobile.</p>
+        </article>
+        <article class="process-step">
+          <p class="label">04</p>
+          <h3>Care</h3>
+          <p>After launch, the studio maintains the live site.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Capabilities</p>
+        <h2>Capability studies.</h2>
+        <p class="lede">Interface studies of typical work across web, brand, and AI.</p>
+      </div>
+      <Showcase
+        kind="foundation"
+        title="Nonprofit and foundation sites"
+        body="Public sites that state the mission, list programs, and give visitors a clear next step."
+      />
+      <a class="teaser-link" href="/work">View all capabilities</a>
+    </div>
+  </section>
+
+  <section class="care-band section">
+    <div class="wrap care-grid">
+      <div class="section-head" style="margin-bottom: 0;">
+        <p class="label">Care plans</p>
+        <h2>Care after launch.</h2>
+        <p class="lede">Updates, hosting, and QA for sites already in production.</p>
+      </div>
+      <ul class="care-points">
+        <li>Content updates and fixes, with QA on desktop and mobile</li>
+        <li>Hosting on modern infrastructure</li>
+        <li>Optional self-service content dashboard</li>
+        <li>Scope set per project</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap cta-inner">
+      <div>
+        <p class="label">Next step</p>
+        <h2>Start a project.</h2>
+        <p class="lede">Describe the work. Write to hello@arcalter.com, or use the contact form.</p>
+      </div>
+      <a class="button button-primary" href="/contact">Start a project</a>
+    </div>
+  </section>
+</Base>

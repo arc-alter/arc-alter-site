@@ -1,0 +1,88 @@
+---
+import Logo from "./Logo.astro";
+
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+const links = [
+  { href: "/services", label: "Services" },
+  { href: "/work", label: "Work" },
+  { href: "/studio", label: "Studio" },
+  { href: "/contact", label: "Contact" },
+];
+
+function current(href: string) {
+  return pathname === href ? "page" : undefined;
+}
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <Logo />
+    <nav class="nav-desktop" aria-label="Primary">
+      {
+        links.map((link) => (
+          <a href={link.href} aria-current={current(link.href)}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+    <a class="button button-primary header-cta" href="/contact">Start a project</a>
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      data-nav-toggle
+    >
+      Menu
+    </button>
+    <noscript>
+      <style>
+        .nav-toggle { display: none; }
+        .nav-panel { display: block; }
+      </style>
+    </noscript>
+  </div>
+  <div class="wrap nav-panel" id="mobile-nav" data-nav-panel>
+    <nav aria-label="Mobile">
+      {
+        links.map((link) => (
+          <a href={link.href} aria-current={current(link.href)}>
+            {link.label}
+          </a>
+        ))
+      }
+      <a class="button button-primary" href="/contact">Start a project</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector("[data-nav-toggle]");
+  const panel = document.querySelector("[data-nav-panel]");
+
+  if (toggle instanceof HTMLButtonElement && panel instanceof HTMLElement) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Close" : "Menu";
+      panel.classList.toggle("is-open", open);
+    };
+
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      setOpen(open);
+      if (open) {
+        const first = panel.querySelector("a");
+        if (first instanceof HTMLElement) first.focus();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

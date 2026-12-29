@@ -1,0 +1,12 @@
+{
+  "name": "arc-alter-site",
+  "compatibility_date": "2026-04-15",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "build": {
+    "command": "npm ci && npm run build:production"
+  }
+}

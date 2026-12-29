@@ -1,3 +1,11 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Wrangler
+.wrangler/
+
 # OS files
 .DS_Store
 Thumbs.db
@@ -11,4 +19,4 @@ Thumbs.db
 
 # Local env files
 .env
-.env.local
+.env.*

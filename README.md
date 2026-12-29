@@ -1,65 +1,43 @@
 # Arc Alter
 
-Official website for **Arc Alter** — Technology Support, AI Integration, and Web Design services.
+Marketing site for [arcalter.com](https://arcalter.com). This is an Astro static site deployed as a Cloudflare Worker with static assets (`arc-alter-site`).
 
-🌐 **Live site:** [arcalter.com](https://arcalter.com)
+## Requirements
 
----
+- Node.js 22 (see `.node-version` and `package.json` `engines`)
 
-## About
-
-Arc Alter helps businesses navigate the digital landscape with expert technology support, intelligent AI solutions, and web experiences that convert visitors into clients.
-
-**Services:**
-- Technology Support — IT management, troubleshooting, infrastructure
-- AI Integration — Chatbots, automation, data analysis
-- Web Design — Fast, conversion-focused websites
-
----
-
-## Project Structure
-
-```
-arc-alter/
-├── index.html        # Main site (single-page)
-├── style.css         # Design tokens, component styles
-├── base.css          # CSS reset and base defaults
-└── assets/
-    └── logo.jpg      # Arc Alter logo
-```
-
----
-
-## Development
-
-This is a static HTML/CSS/JS site — no build step required.
-
-To run locally:
+## Local development
 
 ```bash
-# Option 1: Python (built-in)
-python3 -m http.server 3000
-
-# Option 2: Node serve
-npx serve . -l 3000
+npm ci
+npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
+## Production build
 
----
+```bash
+npm ci
+npm run build:production
+```
 
-## Deployment
+`npm run build:production` sets `SITE_URL=https://arcalter.com` and `SITE_INDEXING=true`, writes the site to `dist/`, and copies `cloudflare/_headers` to `dist/_headers`.
 
-The site is deployed via **Cloudflare Pages**. Every push to the `main` branch automatically triggers a new deployment.
+## Deploy
 
----
+Cloudflare Workers Builds is connected to this repository. The dashboard build command is empty, so Wrangler runs the build from `wrangler.jsonc`:
 
-## Updating the Site
+```jsonc
+"build": { "command": "npm ci && npm run build:production" }
+```
 
-To update content, edit `index.html`. To update styles, edit `style.css`. Push changes to `main` and Cloudflare Pages will redeploy automatically.
+- A push to `main` runs `npx wrangler deploy` and publishes production.
+- A push to any other branch runs `npx wrangler versions upload`, which uploads a non-production preview version.
 
----
+Do not add routes or custom domains in `wrangler.jsonc`. `arcalter.com` and `www.arcalter.com` are already attached to the Worker in Cloudflare.
 
-## Contact
+## Rollback
 
-For questions about the website, contact [hello@arcalter.com](mailto:hello@arcalter.com).
+If a production deploy needs to be undone:
+
+1. Cloudflare dashboard: **Workers & Pages** → **arc-alter-site** → **Deployments**, then roll back to the previous version.
+2. Or from a machine logged into the account: `npx wrangler rollback <version-id>`
