@@ -1,0 +1,29 @@
+---
+import Base from "../layouts/Base.astro";
+import MarkMotif from "../components/MarkMotif.astro";
+---
+
+<Base
+  title="Accessibility"
+  description="Arc Alter aims for WCAG 2.2 AA on this site. Accessibility questions go to hello@arcalter.com."
+  path="/accessibility"
+>
+  <section class="page-hero">
+    <MarkMotif />
+    <div class="wrap page-hero-copy">
+      <p class="label">Accessibility</p>
+      <h1>Accessibility statement.</h1>
+      <p class="lede">This site is built toward WCAG 2.2 Level AA.</p>
+    </div>
+  </section>
+
+  <div class="wrap prose">
+    <p>
+      Pages use semantic markup, keyboard access, visible focus, and contrast intended to meet that target.
+    </p>
+    <p>
+      If a page is difficult to use, write to
+      <a href="mailto:hello@arcalter.com">hello@arcalter.com</a>. Include the page URL and a short description of the problem.
+    </p>
+  </div>
+</Base>

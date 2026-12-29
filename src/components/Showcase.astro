@@ -1,0 +1,191 @@
+---
+interface Props {
+  kind: "foundation" | "brand" | "store" | "tool" | "ai";
+  reverse?: boolean;
+  title: string;
+  body: string;
+}
+
+const { kind, reverse = false, title, body } = Astro.props;
+
+const urls: Record<Props["kind"], string> = {
+  foundation: "sample.foundation / home",
+  brand: "sample.brand / system",
+  store: "sample.store / shop",
+  tool: "sample.tool / records",
+  ai: "sample.assist / inbox",
+};
+---
+
+<article class:list={["showcase", reverse && "reverse"]}>
+  <div class="showcase-copy">
+    <p class="sample-tag">Sample</p>
+    <h2>{title}</h2>
+    <p>{body}</p>
+  </div>
+  <div class="frame" aria-hidden="true">
+    <div class="frame-bar">
+      <div class="frame-dots"><span></span><span></span><span></span></div>
+      <span class="frame-url">{urls[kind]}</span>
+    </div>
+    <div class="frame-body">
+      {
+        kind === "foundation" && (
+          <>
+            <div class="mock-nav">
+              <span class="mock-brand">Sample Foundation</span>
+              <div class="mock-links">
+                <span>Programs</span>
+                <span>Grants</span>
+                <span>News</span>
+              </div>
+            </div>
+            <p class="mock-hero-title">Clear reporting for the people who fund the work.</p>
+            <p class="mock-hero-copy">
+              A public site for a foundation: mission, programs, and a simple path to apply or give.
+            </p>
+            <span class="mock-btn">View programs</span>
+            <div class="mock-split cols-3">
+              <div class="mock-tile">
+                <strong>Programs</strong>
+                <span>What the foundation funds</span>
+              </div>
+              <div class="mock-tile">
+                <strong>Apply</strong>
+                <span>Deadlines and criteria</span>
+              </div>
+              <div class="mock-tile">
+                <strong>Reports</strong>
+                <span>Annual public filings</span>
+              </div>
+            </div>
+          </>
+        )
+      }
+      {
+        kind === "brand" && (
+          <div class="brand-board">
+            <div class="mock-nav">
+              <span class="mock-brand">Sample Brand</span>
+              <span class="sample-tag">Identity kit</span>
+            </div>
+            <div class="swatches">
+              <div class="swatch blue"></div>
+              <div class="swatch ink"></div>
+              <div class="swatch paper"></div>
+              <div class="swatch mist"></div>
+            </div>
+            <div class="type-row">
+              <span class="display-sample">Primary lockup</span>
+              <span class="body-sample">Wordmark, color, and type set for web and print.</span>
+            </div>
+            <div class="mock-split cols-2">
+              <div class="mock-tile">
+                <strong>Social kit</strong>
+                <span>Avatar, banner, and post frames</span>
+              </div>
+              <div class="mock-tile">
+                <strong>Guidelines</strong>
+                <span>Clearspace, color, and misuse</span>
+              </div>
+            </div>
+          </div>
+        )
+      }
+      {
+        kind === "store" && (
+          <>
+            <div class="mock-nav">
+              <span class="mock-brand">Sample Store</span>
+              <div class="mock-links">
+                <span>Shop</span>
+                <span>Cart</span>
+              </div>
+            </div>
+            <div class="store-grid">
+              <div class="product">
+                <div class="product-art"></div>
+                <div class="product-meta">
+                  <strong>Canvas tote</strong>
+                  <span>Everyday carry</span>
+                </div>
+              </div>
+              <div class="product">
+                <div class="product-art"></div>
+                <div class="product-meta">
+                  <strong>Desk tray</strong>
+                  <span>Studio object</span>
+                </div>
+              </div>
+              <div class="product">
+                <div class="product-art"></div>
+                <div class="product-meta">
+                  <strong>Linen throw</strong>
+                  <span>Home goods</span>
+                </div>
+              </div>
+              <div class="product">
+                <div class="product-art"></div>
+                <div class="product-meta">
+                  <strong>Travel cup</strong>
+                  <span>Daily use</span>
+                </div>
+              </div>
+            </div>
+          </>
+        )
+      }
+      {
+        kind === "tool" && (
+          <>
+            <div class="mock-nav">
+              <span class="mock-brand">Sample Tool</span>
+              <span class="pill">Open queue</span>
+            </div>
+            <table class="tool-table">
+              <thead>
+                <tr>
+                  <th>Request</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Site copy update</td>
+                  <td>Editor</td>
+                  <td><span class="pill">In review</span></td>
+                </tr>
+                <tr>
+                  <td>Grant page draft</td>
+                  <td>Programs</td>
+                  <td><span class="pill">Draft</span></td>
+                </tr>
+                <tr>
+                  <td>Form routing</td>
+                  <td>Ops</td>
+                  <td><span class="pill">Ready</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </>
+        )
+      }
+      {
+        kind === "ai" && (
+          <div class="chat">
+            <div class="mock-nav">
+              <span class="mock-brand">Sample Assistant</span>
+            </div>
+            <div class="bubble them">Where are the brand files for the spring campaign?</div>
+            <div class="bubble us">
+              They are in the shared brand folder. I can list the approved lockups and the social sizes.
+            </div>
+            <div class="bubble them">Send the square avatar size.</div>
+            <div class="chat-input">Ask about files, process, or a draft reply…</div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</article>
