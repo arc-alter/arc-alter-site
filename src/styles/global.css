@@ -1393,11 +1393,22 @@ a.button-primary:active,
   cursor: pointer;
 }
 
-.chat-note,
-.chat-status {
+.chat-note {
   margin: 0;
   color: var(--aa-text-muted);
   font-size: 0.85rem;
+}
+
+.chat-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .chat-log {
