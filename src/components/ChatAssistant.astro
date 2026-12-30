@@ -108,46 +108,6 @@
       if (input instanceof HTMLTextAreaElement) input.readOnly = value;
     };
 
-    const footer = document.querySelector(".site-footer");
-    if (footer instanceof HTMLElement && openBtn instanceof HTMLButtonElement) {
-      const setAway = (away: boolean) => {
-        openBtn.classList.toggle("is-away", away);
-        openBtn.toggleAttribute("inert", away);
-        if (away) openBtn.setAttribute("aria-hidden", "true");
-        else openBtn.removeAttribute("aria-hidden");
-      };
-      const launcherBox = () => {
-        if (!openBtn.classList.contains("is-away")) return openBtn.getBoundingClientRect();
-        const width = openBtn.offsetWidth || 52;
-        const height = openBtn.offsetHeight || 52;
-        return {
-          left: window.innerWidth - 16 - width,
-          right: window.innerWidth - 16,
-          top: window.innerHeight - 16 - height,
-          bottom: window.innerHeight - 16,
-        };
-      };
-      const overlaps = (a: DOMRect | { left: number; right: number; top: number; bottom: number }, b: DOMRect) =>
-        !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
-      const syncLauncher = () => {
-        const box = launcherBox();
-        const targets = [
-          ...footer.querySelectorAll("a, span, img"),
-          ...document.querySelectorAll('#contact-form button[type="submit"]'),
-        ];
-        const hit = targets.some((target) => {
-          if (!(target instanceof HTMLElement)) return false;
-          const rect = target.getBoundingClientRect();
-          if (rect.width === 0 || rect.height === 0) return false;
-          return overlaps(box, rect);
-        });
-        setAway(hit);
-      };
-      syncLauncher();
-      window.addEventListener("scroll", syncLauncher, { passive: true });
-      window.addEventListener("resize", syncLauncher);
-    }
-
     openBtn?.addEventListener("click", () => setOpen(true));
     closeBtn?.addEventListener("click", () => setOpen(false));
 
