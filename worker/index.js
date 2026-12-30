@@ -277,8 +277,9 @@ async function handleChat(request, env) {
     const ok = json({ ok: true, reply });
     ok.headers.set("X-Arc-Cache", cacheProbe);
     ok.headers.set("X-Arc-RL", env.CHAT_RATE_LIMITER ? "yes" : "no");
-    ok.headers.set("X-Arc-IP", ip === "unknown" ? "unknown" : "set");
+    ok.headers.set("X-Arc-IP", ip === "unknown" ? "unknown" : String(ip.length));
     ok.headers.set("X-Arc-Count", seen);
+    ok.headers.set("X-Arc-Colo", request.headers.get("CF-Ray") || "none");
     return ok;
   } catch {
     await settleUsage(origin, 0);
