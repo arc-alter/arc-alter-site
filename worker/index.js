@@ -31,11 +31,11 @@ function utcDay() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function usageRequest(day) {
-  return new Request(`https://arcalter-usage.internal/daily/${day}`);
+function usageRequest(origin, day) {
+  return new Request(`${origin}/__arc-usage/daily/${day}`);
 }
 
-async function readUsage() {
+async function readUsage(origin) {
   const day = utcDay();
   if (memoryUsage.day !== day) {
     memoryUsage.day = day;
@@ -44,7 +44,7 @@ async function readUsage() {
   }
 
   try {
-    const cached = await caches.default.match(usageRequest(day));
+    const cached = await caches.default.match(usageRequest(origin, day));
     if (cached) {
       const data = await cached.json();
       memoryUsage.neurons = Math.max(memoryUsage.neurons, Number(data.neurons) || 0);
@@ -57,10 +57,10 @@ async function readUsage() {
   return memoryUsage;
 }
 
-async function writeUsage() {
+async function writeUsage(origin) {
   try {
     await caches.default.put(
-      usageRequest(memoryUsage.day),
+      usageRequest(origin, memoryUsage.day),
       new Response(JSON.stringify({ neurons: memoryUsage.neurons, messages: memoryUsage.messages }), {
         headers: {
           "Content-Type": "application/json",
@@ -73,31 +73,31 @@ async function writeUsage() {
   }
 }
 
-async function reserveUsage() {
-  const current = await readUsage();
+async function reserveUsage(origin) {
+  const current = await readUsage(origin);
   if (current.messages >= DAILY_MESSAGE_CAP || current.neurons + RESERVE_NEURONS > DAILY_NEURON_CAP) {
     return false;
   }
   current.neurons += RESERVE_NEURONS;
   current.messages += 1;
-  await writeUsage();
+  await writeUsage(origin);
   return true;
 }
 
-async function settleUsage(actualNeurons) {
-  const current = await readUsage();
+async function settleUsage(origin, actualNeurons) {
+  const current = await readUsage(origin);
   const used = Math.max(0, Number(actualNeurons) || 0);
   current.neurons = Math.max(0, current.neurons - RESERVE_NEURONS + used);
-  await writeUsage();
+  await writeUsage(origin);
 }
 
-async function allowWindow(key, limit) {
+async function allowWindow(origin, key, limit) {
   const windowId = Math.floor(Date.now() / 60000);
   const memoryKey = `${key}:${windowId}`;
   const memoryCount = memoryWindows.get(memoryKey) || 0;
   if (memoryCount >= limit) return false;
 
-  const request = new Request(`https://arcalter-usage.internal/rate/${encodeURIComponent(key)}/${windowId}`);
+  const request = new Request(`${origin}/__arc-usage/rate/${encodeURIComponent(key)}/${windowId}`);
   let count = memoryCount;
   try {
     const cached = await caches.default.match(request);
@@ -132,7 +132,6 @@ function json(body, status = 200) {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
-      "X-Arc-Chat": "rate-v3",
     },
   });
 }
@@ -222,8 +221,9 @@ async function handleChat(request, env) {
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (!(await allowWindow(`ip:${ip}`, 6))) return fallback(429);
-  if (!(await allowWindow("site", 12))) return fallback(429);
+  const origin = new URL(request.url).origin;
+  if (!(await allowWindow(origin, `ip:${ip}`, 6))) return fallback(429);
+  if (!(await allowWindow(origin, "site", 12))) return fallback(429);
   if (env.CHAT_RATE_LIMITER) {
     const { success } = await env.CHAT_RATE_LIMITER.limit({ key: ip });
     if (!success) return fallback(429);
@@ -233,7 +233,7 @@ async function handleChat(request, env) {
     if (!success) return fallback(429);
   }
 
-  const reserved = await reserveUsage();
+  const reserved = await reserveUsage(origin);
   if (!reserved) return fallback(429);
 
   try {
@@ -245,13 +245,13 @@ async function handleChat(request, env) {
     });
     const reply = extractReply(result);
     if (!reply) {
-      await settleUsage(RESERVE_NEURONS);
+      await settleUsage(origin, RESERVE_NEURONS);
       return fallback(502);
     }
-    await settleUsage(estimateNeurons(result.usage, reply));
+    await settleUsage(origin, estimateNeurons(result.usage, reply));
     return json({ ok: true, reply });
   } catch {
-    await settleUsage(0);
+    await settleUsage(origin, 0);
     return fallback(502);
   }
 }
