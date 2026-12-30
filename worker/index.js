@@ -132,7 +132,6 @@ function json(body, status = 200) {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
-      "X-Arc-Debug": "1",
     },
   });
 }
@@ -223,31 +222,7 @@ async function handleChat(request, env) {
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const origin = new URL(request.url).origin;
-  const probe = new Request(`${origin}/__arc-usage/probe`);
-  let cacheProbe = "miss";
-  try {
-    await caches.default.put(probe, new Response("1", { headers: { "Cache-Control": "max-age=60" } }));
-    cacheProbe = (await caches.default.match(probe)) ? "hit" : "miss";
-  } catch (error) {
-    cacheProbe = "error";
-  }
-  const ipAllowed = await allowWindow(origin, `ip:${ip}`, 6);
-  const windowId = Math.floor(Date.now() / 60000);
-  const countKey = new Request(`${origin}/__arc-usage/rate/${encodeURIComponent(`ip:${ip}`)}/${windowId}`);
-  let seen = "none";
-  try {
-    const cached = await caches.default.match(countKey);
-    seen = cached ? await cached.text() : "none";
-  } catch {
-    seen = "error";
-  }
-  if (!ipAllowed) {
-    const blocked = fallback(429);
-    blocked.headers.set("X-Arc-Cache", cacheProbe);
-    blocked.headers.set("X-Arc-RL", env.CHAT_RATE_LIMITER ? "yes" : "no");
-    blocked.headers.set("X-Arc-Count", seen);
-    return blocked;
-  }
+  if (!(await allowWindow(origin, `ip:${ip}`, 6))) return fallback(429);
   if (!(await allowWindow(origin, "site", 12))) return fallback(429);
   if (env.CHAT_RATE_LIMITER) {
     const { success } = await env.CHAT_RATE_LIMITER.limit({ key: ip });
@@ -274,13 +249,7 @@ async function handleChat(request, env) {
       return fallback(502);
     }
     await settleUsage(origin, estimateNeurons(result.usage, reply));
-    const ok = json({ ok: true, reply });
-    ok.headers.set("X-Arc-Cache", cacheProbe);
-    ok.headers.set("X-Arc-RL", env.CHAT_RATE_LIMITER ? "yes" : "no");
-    ok.headers.set("X-Arc-IP", ip === "unknown" ? "unknown" : String(ip.length));
-    ok.headers.set("X-Arc-Count", seen);
-    ok.headers.set("X-Arc-Colo", request.headers.get("CF-Ray") || "none");
-    return ok;
+    return json({ ok: true, reply });
   } catch {
     await settleUsage(origin, 0);
     return fallback(502);
