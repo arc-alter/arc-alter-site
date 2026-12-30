@@ -109,7 +109,9 @@
     };
 
     const footer = document.querySelector(".site-footer");
-    if (footer instanceof HTMLElement && openBtn instanceof HTMLButtonElement && "IntersectionObserver" in window) {
+    const path = window.location.pathname.replace(/\/$/, "") || "/";
+    const keepLauncher = path === "/accessibility" || path === "/404" || Boolean(document.querySelector(".not-found"));
+    if (!keepLauncher && footer instanceof HTMLElement && openBtn instanceof HTMLButtonElement && "IntersectionObserver" in window) {
       const setAway = (away: boolean) => {
         openBtn.classList.toggle("is-away", away);
         openBtn.toggleAttribute("inert", away);
@@ -117,12 +119,15 @@
         else openBtn.removeAttribute("aria-hidden");
       };
       const overlapsLauncher = () => {
-        if (openBtn.classList.contains("is-away")) {
-          const footerBox = footer.getBoundingClientRect();
-          return footerBox.top < window.innerHeight && footerBox.bottom > window.innerHeight - 80;
-        }
-        const buttonBox = openBtn.getBoundingClientRect();
         const footerBox = footer.getBoundingClientRect();
+        const buttonBox = openBtn.classList.contains("is-away")
+          ? {
+              left: window.innerWidth - 16 - openBtn.offsetWidth,
+              right: window.innerWidth - 16,
+              top: window.innerHeight - 16 - openBtn.offsetHeight,
+              bottom: window.innerHeight - 16,
+            }
+          : openBtn.getBoundingClientRect();
         return !(
           buttonBox.right < footerBox.left ||
           buttonBox.left > footerBox.right ||
