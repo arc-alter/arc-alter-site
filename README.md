@@ -22,6 +22,8 @@ npm run build:production
 
 `npm run build:production` sets `SITE_URL=https://arcalter.com` and `SITE_INDEXING=true`, writes the site to `dist/`, and copies `cloudflare/_headers` to `dist/_headers`.
 
+The Worker serves those static assets and handles `POST /api/chat` with Workers AI. Local `astro preview` does not run that API. After a production build, use `npx wrangler dev` to exercise the assistant.
+
 ## Deploy
 
 Cloudflare Workers Builds is connected to this repository. The dashboard build command is empty, so Wrangler runs the build from `wrangler.jsonc`:
