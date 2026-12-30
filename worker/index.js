@@ -231,10 +231,21 @@ async function handleChat(request, env) {
   } catch (error) {
     cacheProbe = "error";
   }
-  if (!(await allowWindow(origin, `ip:${ip}`, 6))) {
+  const ipAllowed = await allowWindow(origin, `ip:${ip}`, 6);
+  const windowId = Math.floor(Date.now() / 60000);
+  const countKey = new Request(`${origin}/__arc-usage/rate/${encodeURIComponent(`ip:${ip}`)}/${windowId}`);
+  let seen = "none";
+  try {
+    const cached = await caches.default.match(countKey);
+    seen = cached ? await cached.text() : "none";
+  } catch {
+    seen = "error";
+  }
+  if (!ipAllowed) {
     const blocked = fallback(429);
     blocked.headers.set("X-Arc-Cache", cacheProbe);
     blocked.headers.set("X-Arc-RL", env.CHAT_RATE_LIMITER ? "yes" : "no");
+    blocked.headers.set("X-Arc-Count", seen);
     return blocked;
   }
   if (!(await allowWindow(origin, "site", 12))) return fallback(429);
@@ -267,6 +278,7 @@ async function handleChat(request, env) {
     ok.headers.set("X-Arc-Cache", cacheProbe);
     ok.headers.set("X-Arc-RL", env.CHAT_RATE_LIMITER ? "yes" : "no");
     ok.headers.set("X-Arc-IP", ip === "unknown" ? "unknown" : "set");
+    ok.headers.set("X-Arc-Count", seen);
     return ok;
   } catch {
     await settleUsage(origin, 0);
