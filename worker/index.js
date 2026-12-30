@@ -90,6 +90,30 @@ async function settleUsage(actualNeurons) {
   await writeUsage();
 }
 
+async function allowWindow(key, limit) {
+  const windowId = Math.floor(Date.now() / 60000);
+  const request = new Request(`https://arcalter-usage.internal/rate/${key}/${windowId}`);
+  let count = 0;
+  try {
+    const cached = await caches.default.match(request);
+    if (cached) count = Number(await cached.text()) || 0;
+  } catch {
+    count = 0;
+  }
+  if (count >= limit) return false;
+  try {
+    await caches.default.put(
+      request,
+      new Response(String(count + 1), {
+        headers: { "Cache-Control": "max-age=120" },
+      }),
+    );
+  } catch {
+    // If the cache write fails, the Workers rate limiting binding still applies.
+  }
+  return true;
+}
+
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -186,6 +210,8 @@ async function handleChat(request, env) {
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (!(await allowWindow(`ip:${ip}`, 6))) return fallback(429);
+  if (!(await allowWindow("site", 12))) return fallback(429);
   if (env.CHAT_RATE_LIMITER) {
     const { success } = await env.CHAT_RATE_LIMITER.limit({ key: ip });
     if (!success) return fallback(429);
