@@ -6,7 +6,7 @@ import Showcase from "../components/Showcase.astro";
 
 <Base
   title="Arc Alter"
-  description="Arc Alter is a digital studio for web, brand, and AI. Websites, identity systems, and practical tools, scoped per project."
+  description="Arc Alter designs small business websites, startup branding, and practical AI tools. The studio also builds solopreneur websites and small nonprofit websites."
   path="/"
 >
   <section class="hero">
@@ -16,7 +16,7 @@ import Showcase from "../components/Showcase.astro";
         <p class="label">Arc Alter LLC</p>
         <h1>A digital studio for web, brand, and AI.</h1>
         <p class="lede">
-          Arc Alter designs websites, brand systems, and practical AI tools, and holds that work to one standard.
+          Arc Alter designs websites, brand systems, and practical AI tools for small businesses, startups, solopreneurs, and small nonprofits.
         </p>
         <div class="button-row">
           <a class="button button-primary" href="/contact">Start a project</a>
@@ -24,8 +24,8 @@ import Showcase from "../components/Showcase.astro";
         </div>
       </div>
       <aside class="hero-aside">
-        <p class="label">What we take on</p>
-        <p>Marketing sites, storefronts, brand systems, custom web tools, and AI assistants.</p>
+        <p class="label">Who we work with</p>
+        <p>Small businesses, startups, and solopreneurs. Small nonprofits as well.</p>
         <p>Clients own the code and the domain. Care continues after launch.</p>
       </aside>
     </div>
@@ -42,17 +42,17 @@ import Showcase from "../components/Showcase.astro";
         <article class="practice">
           <p class="label">01</p>
           <h3>Web</h3>
-          <p>Sites, storefronts, and web applications. Migrations from Squarespace or Wix to modern hosting.</p>
+          <p>Small business websites, storefronts, and web applications. Migrations from Squarespace or Wix to modern hosting.</p>
         </article>
         <article class="practice">
           <p class="label">02</p>
           <h3>Brand</h3>
-          <p>Logos, brand kits, and social assets that stay consistent after launch.</p>
+          <p>Startup branding, logos, brand kits, and social assets that stay consistent after launch.</p>
         </article>
         <article class="practice">
           <p class="label">03</p>
           <h3>AI</h3>
-          <p>Assistants, workflow automation, and content tools built around existing operations.</p>
+          <p>Assistants that answer from approved content, workflow automation that connects tools already in use, and content tools with a human editor reviewing.</p>
         </article>
       </div>
     </div>
@@ -95,13 +95,21 @@ import Showcase from "../components/Showcase.astro";
       <div class="section-head">
         <p class="label">Capabilities</p>
         <h2>Capability studies.</h2>
-        <p class="lede">Interface studies of typical work across web, brand, and AI.</p>
+        <p class="lede">Interface studies of typical work for small businesses, startups, solopreneurs, and small nonprofits.</p>
       </div>
-      <Showcase
-        kind="foundation"
-        title="Nonprofit and foundation sites"
-        body="Public sites that state the mission, list programs, and give visitors a clear next step."
-      />
+      <div class="showcase-stack">
+        <Showcase
+          kind="business"
+          title="Small business websites"
+          body="Public sites that state what the business offers, who it serves, and the next step for a visitor."
+        />
+        <Showcase
+          kind="nonprofit"
+          reverse
+          title="Small nonprofit websites"
+          body="Public sites that state the mission, list programs, and give visitors a clear path to volunteer or give."
+        />
+      </div>
       <a class="teaser-link" href="/work">View all capabilities</a>
     </div>
   </section>

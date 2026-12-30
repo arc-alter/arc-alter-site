@@ -4,8 +4,8 @@ import MarkMotif from "../components/MarkMotif.astro";
 ---
 
 <Base
-  title="Contact"
-  description="Start a project with Arc Alter. Write to hello@arcalter.com, or send the contact form."
+  title="Start a small business or nonprofit project"
+  description="Start a project with Arc Alter. Small businesses, startups, solopreneurs, and small nonprofits can write to hello@arcalter.com or send the contact form."
   path="/contact"
 >
   <section class="page-hero">
@@ -13,7 +13,7 @@ import MarkMotif from "../components/MarkMotif.astro";
     <div class="wrap page-hero-copy">
       <p class="label">Contact</p>
       <h1>Start a project.</h1>
-      <p class="lede">Describe the work. Every inquiry is read and answered by email.</p>
+      <p class="lede">Describe the work. Small businesses, startups, solopreneurs, and small nonprofits can write in. Every inquiry is read and answered by email.</p>
     </div>
   </section>
 
@@ -31,6 +31,7 @@ import MarkMotif from "../components/MarkMotif.astro";
           <li>A written scope follows. Work begins after approval.</li>
         </ol>
       </div>
+      <p class="discount-line">Military families: 15% off for active-duty service members, veterans, and military spouses.</p>
     </aside>
 
     <form
@@ -61,9 +62,23 @@ import MarkMotif from "../components/MarkMotif.astro";
         </div>
       </div>
 
-      <div class="field">
-        <label for="company">Company</label>
-        <input id="company" name="company" type="text" autocomplete="organization" />
+      <div class="form-row">
+        <div class="field">
+          <label for="company">Business or organization</label>
+          <input id="company" name="company" type="text" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="org_type">Organization type</label>
+          <select id="org_type" name="org_type" required>
+            <option value="">Select one</option>
+            <option value="Small business">Small business</option>
+            <option value="Startup">Startup</option>
+            <option value="Solopreneur">Solopreneur</option>
+            <option value="Small nonprofit">Small nonprofit</option>
+            <option value="Other">Other</option>
+          </select>
+          <p class="field-error" id="org_type-error" hidden></p>
+        </div>
       </div>
 
       <div class="form-row">
@@ -73,7 +88,7 @@ import MarkMotif from "../components/MarkMotif.astro";
             <option value="">Select one</option>
             <option value="Web design and builds">Web design and builds</option>
             <option value="Brand identity">Brand identity</option>
-            <option value="AI">AI</option>
+            <option value="AI tools">AI tools</option>
             <option value="Care plans">Care plans</option>
             <option value="More than one">More than one</option>
           </select>
@@ -125,6 +140,7 @@ import MarkMotif from "../components/MarkMotif.astro";
     const fieldMessage = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
       if (field.validity.valueMissing) {
         if (field.id === "email") return "Enter your email.";
+        if (field.id === "org_type") return "Select an organization type.";
         if (field.id === "service") return "Select a service.";
         if (field.id === "budget") return "Select a budget range.";
         if (field.id === "message") return "Enter a message.";

@@ -5,8 +5,8 @@ import Showcase from "../components/Showcase.astro";
 ---
 
 <Base
-  title="Work"
-  description="Capability studies from Arc Alter: foundation sites, brand systems, storefronts, custom web tools, and AI assistants."
+  title="Sample websites, branding, and AI tools"
+  description="Capability studies from Arc Alter: small business websites, brand systems, storefronts, custom tools, and AI assistants for small teams and small nonprofits."
   path="/work"
 >
   <section class="page-hero">
@@ -15,7 +15,7 @@ import Showcase from "../components/Showcase.astro";
       <p class="label">Work</p>
       <h1>What Arc Alter builds.</h1>
       <p class="lede">
-        Capability studies across web, brand, and AI, drawn in the interface itself.
+        Capability studies across web, brand, and AI for small businesses, startups, solopreneurs, and small nonprofits.
       </p>
     </div>
   </section>
@@ -23,31 +23,37 @@ import Showcase from "../components/Showcase.astro";
   <section class="section">
     <div class="wrap showcase-stack">
       <Showcase
-        kind="foundation"
-        title="Nonprofit and foundation sites"
-        body="A public site for a mission-driven organization: programs, reporting, and a clear path to apply or give."
+        kind="business"
+        title="Small business websites"
+        body="A public site for a small business or startup: what it offers, who it serves, and a clear path to inquire or buy."
+      />
+      <Showcase
+        kind="nonprofit"
+        reverse
+        title="Small nonprofit websites"
+        body="A public site for a small nonprofit: mission, programs, and a simple path to volunteer or give."
       />
       <Showcase
         kind="brand"
-        reverse
         title="Brand systems"
-        body="A mark, a kit, and social assets that stay consistent from the website to print."
+        body="A mark, a kit, and social assets that stay consistent from the website to print. Sized for a founder-led brand as well as a small team."
       />
       <Showcase
         kind="store"
+        reverse
         title="Storefronts"
         body="A shop with product pages, a short path to cart, and layouts that remain readable on a phone."
       />
       <Showcase
         kind="tool"
-        reverse
         title="Custom web tools"
         body="Internal tools for intake, review, and records when a spreadsheet has become the system of record."
       />
       <Showcase
         kind="ai"
+        reverse
         title="AI assistants and automations"
-        body="Assistants that answer from approved material, and automations that move repeat work out of the inbox."
+        body="Assistants that answer from a client's approved material, and automations that connect forms, spreadsheets, CRM, and email already in use."
       />
     </div>
   </section>
