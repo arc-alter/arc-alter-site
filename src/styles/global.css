@@ -1297,6 +1297,13 @@ a.button-primary:active,
   flex: 1;
 }
 
+.discount-line {
+  margin: 0;
+  padding: 1.5rem 0 0.25rem;
+  color: var(--aa-text-muted);
+  max-width: 40rem;
+}
+
 .teaser-link {
   display: inline-flex;
   margin-top: 1.5rem;

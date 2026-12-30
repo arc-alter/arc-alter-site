@@ -1,6 +1,6 @@
 ---
 interface Props {
-  kind: "foundation" | "brand" | "store" | "tool" | "ai";
+  kind: "business" | "nonprofit" | "brand" | "store" | "tool" | "ai";
   reverse?: boolean;
   title: string;
   body: string;
@@ -9,7 +9,8 @@ interface Props {
 const { kind, reverse = false, title, body } = Astro.props;
 
 const urls: Record<Props["kind"], string> = {
-  foundation: "sample.foundation / home",
+  business: "sample.studio / home",
+  nonprofit: "sample.nonprofit / home",
   brand: "sample.brand / system",
   store: "sample.store / shop",
   tool: "sample.tool / records",
@@ -30,33 +31,66 @@ const urls: Record<Props["kind"], string> = {
     </div>
     <div class="frame-body">
       {
-        kind === "foundation" && (
+        kind === "business" && (
           <>
             <div class="mock-nav">
-              <span class="mock-brand">Sample Foundation</span>
+              <span class="mock-brand">Sample Studio</span>
               <div class="mock-links">
-                <span>Programs</span>
-                <span>Grants</span>
-                <span>News</span>
+                <span>Services</span>
+                <span>Work</span>
+                <span>Contact</span>
               </div>
             </div>
-            <p class="mock-hero-title">Clear reporting for the people who fund the work.</p>
+            <p class="mock-hero-title">A clear site for a small business.</p>
             <p class="mock-hero-copy">
-              A public site for a foundation: mission, programs, and a simple path to apply or give.
+              What the business offers, who it is for, and how to get in touch.
+            </p>
+            <span class="mock-btn">Start a project</span>
+            <div class="mock-split cols-3">
+              <div class="mock-tile">
+                <strong>Services</strong>
+                <span>What the business offers</span>
+              </div>
+              <div class="mock-tile">
+                <strong>About</strong>
+                <span>Who the work is for</span>
+              </div>
+              <div class="mock-tile">
+                <strong>Contact</strong>
+                <span>A short path to inquire</span>
+              </div>
+            </div>
+          </>
+        )
+      }
+      {
+        kind === "nonprofit" && (
+          <>
+            <div class="mock-nav">
+              <span class="mock-brand">Sample Nonprofit</span>
+              <div class="mock-links">
+                <span>Programs</span>
+                <span>About</span>
+                <span>Give</span>
+              </div>
+            </div>
+            <p class="mock-hero-title">A public site for a small nonprofit.</p>
+            <p class="mock-hero-copy">
+              Mission, programs, and a simple path to volunteer or give.
             </p>
             <span class="mock-btn">View programs</span>
             <div class="mock-split cols-3">
               <div class="mock-tile">
                 <strong>Programs</strong>
-                <span>What the foundation funds</span>
+                <span>What the nonprofit runs</span>
               </div>
               <div class="mock-tile">
-                <strong>Apply</strong>
-                <span>Deadlines and criteria</span>
+                <strong>Volunteer</strong>
+                <span>How to take part</span>
               </div>
               <div class="mock-tile">
-                <strong>Reports</strong>
-                <span>Annual public filings</span>
+                <strong>Give</strong>
+                <span>A clear way to support</span>
               </div>
             </div>
           </>
@@ -157,8 +191,8 @@ const urls: Record<Props["kind"], string> = {
                   <td><span class="pill">In review</span></td>
                 </tr>
                 <tr>
-                  <td>Grant page draft</td>
-                  <td>Programs</td>
+                  <td>Service page draft</td>
+                  <td>Owner</td>
                   <td><span class="pill">Draft</span></td>
                 </tr>
                 <tr>

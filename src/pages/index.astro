@@ -97,11 +97,19 @@ import Showcase from "../components/Showcase.astro";
         <h2>Capability studies.</h2>
         <p class="lede">Interface studies of typical work across web, brand, and AI.</p>
       </div>
-      <Showcase
-        kind="foundation"
-        title="Nonprofit and foundation sites"
-        body="Public sites that state the mission, list programs, and give visitors a clear next step."
-      />
+      <div class="showcase-stack">
+        <Showcase
+          kind="business"
+          title="Small business websites"
+          body="Public sites that state what the business offers, who it serves, and the next step for a visitor."
+        />
+        <Showcase
+          kind="nonprofit"
+          reverse
+          title="Small nonprofit websites"
+          body="Public sites that state the mission, list programs, and give visitors a clear path to volunteer or give."
+        />
+      </div>
       <a class="teaser-link" href="/work">View all capabilities</a>
     </div>
   </section>

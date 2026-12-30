@@ -20,12 +20,73 @@ const { title, description, path = Astro.url.pathname } = Astro.props;
 const canonicalPath = path === "/" ? "/" : path.replace(/\/$/, "");
 const canonical = new URL(canonicalPath, SITE_URL).href;
 const ogImage = new URL("/og-default.png", SITE_URL).href;
+const logoUrl = new URL("/icon-512.png", SITE_URL).href;
 const fullTitle = title === "Arc Alter" ? "Arc Alter — A digital studio for web, brand, and AI" : `${title} · Arc Alter`;
 const fontFaceCss = fonts
   .map(
     (font) => `@font-face{font-family:"${font.family}";src:url("${font.href}") format("woff2");font-weight:${font.weight};font-style:normal;font-display:swap;}`,
   )
   .join("");
+
+const pageNames: Record<string, string> = {
+  "/services": "Services",
+  "/work": "Work",
+  "/studio": "Studio",
+  "/contact": "Contact",
+  "/privacy": "Privacy Policy",
+  "/accessibility": "Accessibility",
+};
+
+const organizationId = `${SITE_URL}/#organization`;
+const websiteId = `${SITE_URL}/#website`;
+
+const graph: Record<string, unknown>[] = [
+  {
+    "@type": ["ProfessionalService", "Organization"],
+    "@id": organizationId,
+    name: "Arc Alter LLC",
+    url: SITE_URL,
+    logo: logoUrl,
+    image: ogImage,
+    email: "hello@arcalter.com",
+    description:
+      "Arc Alter LLC is a digital studio for web, brand, and practical AI tools. The studio works with small businesses, startups, solopreneurs, and small nonprofits.",
+  },
+];
+
+if (canonicalPath === "/") {
+  graph.push({
+    "@type": "WebSite",
+    "@id": websiteId,
+    url: SITE_URL,
+    name: "Arc Alter",
+    description,
+    publisher: { "@id": organizationId },
+  });
+} else if (pageNames[canonicalPath]) {
+  graph.push({
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: `${SITE_URL}/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: pageNames[canonicalPath],
+        item: canonical,
+      },
+    ],
+  });
+}
+
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": graph,
+});
 ---
 
 <!doctype html>
@@ -55,11 +116,12 @@ const fontFaceCss = fonts
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Arc Alter — A digital studio for web, brand, and AI." />
+    <meta property="og:image:alt" content="A digital studio for web, brand, and AI." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={jsonLd} />
 
     {
       fonts.map((font) => (
