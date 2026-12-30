@@ -22,6 +22,10 @@ npm run build:production
 
 `npm run build:production` sets `SITE_URL=https://arcalter.com` and `SITE_INDEXING=true`, writes the site to `dist/`, and copies `cloudflare/_headers` to `dist/_headers`.
 
+The Worker serves those static assets and handles `POST /api/chat` with Workers AI. Local `astro preview` does not run that API. After a production build, use `npx wrangler dev` to exercise the assistant.
+
+The assistant uses a global Workers KV counter for the daily cap. The hard limits are 6,000 Workers AI neurons and 400 messages per UTC day. Because KV is eventually consistent, the Worker stops at 5,250 neurons or 350 messages. It also limits traffic to 6 requests per IP per minute and 12 requests site-wide per minute. Chat text is not stored. If the KV read or write fails, the assistant returns the contact fallback and does not continue.
+
 ## Deploy
 
 Cloudflare Workers Builds is connected to this repository. The dashboard build command is empty, so Wrangler runs the build from `wrangler.jsonc`:

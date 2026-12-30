@@ -1,0 +1,181 @@
+<div class="chat-root" data-chat-root>
+  <button
+    class="chat-launcher"
+    type="button"
+    data-chat-open
+    aria-haspopup="dialog"
+    aria-controls="chat-dialog"
+    aria-expanded="false"
+    aria-label="Ask Arc Alter (AI assistant)"
+  >
+    <span class="chat-launcher-label">Ask Arc Alter (AI assistant)</span>
+    <svg class="chat-launcher-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M5 4.75A2.75 2.75 0 0 1 7.75 2h8.5A2.75 2.75 0 0 1 19 4.75v7.5A2.75 2.75 0 0 1 16.25 15H11l-4.2 3.15A.75.75 0 0 1 5.6 17.5V15A2.75 2.75 0 0 1 5 12.25v-7.5Z"
+      ></path>
+    </svg>
+  </button>
+
+  <div class="chat-dialog" id="chat-dialog" data-chat-dialog hidden>
+    <div
+      class="chat-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="chat-title"
+      aria-describedby="chat-note"
+    >
+      <div class="chat-header">
+        <h2 id="chat-title">Ask Arc Alter (AI assistant)</h2>
+        <button class="chat-close" type="button" data-chat-close aria-label="Close assistant">Close</button>
+      </div>
+      <div class="chat-note" id="chat-note">
+        <p>
+          This AI assistant answers from Arc Alter’s published information. For project details, use the
+          <a href="/contact">contact form</a>
+          or write to
+          <a href="mailto:hello@arcalter.com">hello@arcalter.com</a>.
+        </p>
+        <p>Messages are not stored.</p>
+      </div>
+      <div class="chat-log" data-chat-log role="log" aria-live="polite" aria-relevant="additions"></div>
+      <p class="chat-status" data-chat-status></p>
+      <form class="chat-form" data-chat-form>
+        <label class="chat-label" for="chat-input">Your question</label>
+        <textarea
+          id="chat-input"
+          data-chat-input
+          maxlength="500"
+          rows="3"
+          required
+          placeholder="Ask about services, process, or how to start."
+        ></textarea>
+        <div class="chat-actions">
+          <button class="button button-primary" type="submit" data-chat-send>Send</button>
+          <a class="button button-secondary" href="/contact">Contact the studio</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector("[data-chat-root]");
+  if (root instanceof HTMLElement) {
+    const openBtn = root.querySelector("[data-chat-open]");
+    const closeBtn = root.querySelector("[data-chat-close]");
+    const dialog = root.querySelector("[data-chat-dialog]");
+    const panel = root.querySelector(".chat-panel");
+    const log = root.querySelector("[data-chat-log]");
+    const status = root.querySelector("[data-chat-status]");
+    const form = root.querySelector("[data-chat-form]");
+    const input = root.querySelector("[data-chat-input]");
+    const sendBtn = root.querySelector("[data-chat-send]");
+    const history: { role: "user" | "assistant"; content: string }[] = [];
+    let lastFocus: HTMLElement | null = null;
+    let pending = false;
+
+    const focusableSelector = 'a[href], button:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
+
+    const setOpen = (open: boolean) => {
+      if (!(dialog instanceof HTMLElement) || !(openBtn instanceof HTMLButtonElement)) return;
+      dialog.hidden = !open;
+      openBtn.setAttribute("aria-expanded", String(open));
+      document.body.classList.toggle("chat-open", open);
+      if (open) {
+        lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : openBtn;
+        if (input instanceof HTMLTextAreaElement) input.focus();
+      } else if (lastFocus) {
+        lastFocus.focus();
+      }
+    };
+
+    const addMessage = (role: "user" | "assistant", text: string) => {
+      if (!(log instanceof HTMLElement)) return;
+      const item = document.createElement("p");
+      item.className = `chat-bubble chat-${role}`;
+      const speaker = document.createElement("span");
+      speaker.className = "visually-hidden";
+      speaker.textContent = role === "user" ? "You: " : "AI assistant: ";
+      item.append(speaker, document.createTextNode(text));
+      log.append(item);
+      log.scrollTop = log.scrollHeight;
+    };
+
+    const setPending = (value: boolean) => {
+      pending = value;
+      if (sendBtn instanceof HTMLButtonElement) sendBtn.disabled = value;
+      if (input instanceof HTMLTextAreaElement) input.readOnly = value;
+    };
+
+    openBtn?.addEventListener("click", () => setOpen(true));
+    closeBtn?.addEventListener("click", () => setOpen(false));
+
+    document.addEventListener("keydown", (event) => {
+      if (!(dialog instanceof HTMLElement) || dialog.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !(panel instanceof HTMLElement)) return;
+      const nodes = [...panel.querySelectorAll<HTMLElement>(focusableSelector)].filter(
+        (node) => !node.hasAttribute("disabled") && node.tabIndex !== -1,
+      );
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    input?.addEventListener("keydown", (event) => {
+      if (!(event instanceof KeyboardEvent) || event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      if (form instanceof HTMLFormElement) form.requestSubmit();
+    });
+
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (pending) return;
+      if (!(input instanceof HTMLTextAreaElement) || !(status instanceof HTMLElement)) return;
+      const message = input.value.trim();
+      if (!message) return;
+
+      setPending(true);
+      addMessage("user", message);
+      history.push({ role: "user", content: message });
+      input.value = "";
+      status.textContent = "The assistant is preparing a reply.";
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ message, history: history.slice(0, -1).slice(-6) }),
+        });
+        const data = (await response.json()) as { reply?: string; error?: string };
+        const reply =
+          data.reply ||
+          data.error ||
+          "The assistant cannot answer right now. Use the contact form, or write to hello@arcalter.com.";
+        addMessage("assistant", reply);
+        history.push({ role: "assistant", content: reply });
+        status.textContent = "";
+      } catch {
+        const reply =
+          "The assistant cannot answer right now. Use the contact form, or write to hello@arcalter.com.";
+        addMessage("assistant", reply);
+        status.textContent = "";
+      } finally {
+        setPending(false);
+        if (input instanceof HTMLTextAreaElement) input.focus();
+      }
+    });
+  }
+</script>
