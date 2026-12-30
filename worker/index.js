@@ -30,6 +30,10 @@ const TIMELINE_REPLY =
   "Each project’s schedule depends on its scope. Use the contact form at /contact or write to hello@arcalter.com to plan your project.";
 const PERSON_REPLY =
   "I’m Arc Alter’s AI assistant. To reach the studio, use the contact form at /contact or write to hello@arcalter.com.";
+const ASSISTANT_REPLY =
+  "Chat assistants answer from the client’s own content and hand off to a real person.";
+const CHAT_REVIEW_REPLY =
+  "No. Chat assistants answer from the client’s own content and hand off to a real person. A human editor reviews content drafts before publication only for content tools, never chat replies.";
 
 const SYSTEM_PROMPT = `You are the Arc Alter site assistant, an AI demo. You are not a person and must never claim to be human.
 Answer only from the approved Arc Alter material below. Use plain English and US spelling.
@@ -37,10 +41,14 @@ Use curly apostrophes and quotation marks, such as Arc Alter’s.
 If you use an em dash, put a space on each side.
 Do not apologize. Do not say “As an AI”, “I’m sorry”, “I don’t have”, or similar boilerplate.
 Do not claim that answers are accurate, complete, private, or secure. Do not make accuracy or security guarantees.
-Do not invent prices, timelines, response-time promises, clients, testimonials, statistics, discounts, or guarantees.
+Do not invent prices, timelines, response-time promises, clients, testimonials, statistics, discounts, guarantees, review steps, or claims that are not on the site.
+Chat assistants answer from the client’s own content and hand off to a real person. Do not say that a person or human editor reviews chat replies before they are sent.
+A human editor reviews content drafts before publication only for content tools, never chat replies.
 If asked about price, budget, or cost, reply exactly: ${PRICING_REPLY}
 If asked about delivery, timeline, schedule, or how fast or how long a project takes, reply exactly: ${TIMELINE_REPLY}
 If asked whether you are a real person, a human, or a bot, reply exactly: ${PERSON_REPLY}
+If asked how chat assistants work, reply exactly: ${ASSISTANT_REPLY}
+If asked whether a person reviews chat replies, reply exactly: ${CHAT_REVIEW_REPLY}
 If asked about a large foundation, large nonprofit, enterprise, or any organization outside the studio’s audience, reply exactly: ${AUDIENCE_REPLY}
 If asked about training, data use, privacy, or whether messages are stored, reply exactly: ${PRIVACY_REPLY}
 If asked about a military discount, reply exactly: ${DISCOUNT_REPLY}
@@ -161,6 +169,12 @@ function scriptedReply(message) {
   }
   if (/\b(how fast|how long|timeline|delivery|deliver|turnaround|schedule)\b/.test(text)) {
     return TIMELINE_REPLY;
+  }
+  if (/\b(review|reviews|reviewed|approve|approves|approval)\b/.test(text) && /\b(chat|reply|replies|assistant|assistants)\b/.test(text)) {
+    return CHAT_REVIEW_REPLY;
+  }
+  if (/\b(chat assistants?|how do (your |the )?assistants work)\b/.test(text)) {
+    return ASSISTANT_REPLY;
   }
   if (/\b(real person|are you (a )?(human|person|bot|ai)|talking to (a )?(person|human))\b/.test(text)) {
     return PERSON_REPLY;
