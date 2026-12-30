@@ -30,12 +30,12 @@
       }
     ]
   },
-  "exports": {
-    "DailyUsage": {
-      "type": "durable-object",
-      "storage": "sqlite"
+  "migrations": [
+    {
+      "tag": "v1-daily-usage",
+      "new_sqlite_classes": ["DailyUsage"]
     }
-  },
+  ],
   "build": {
     "command": "npm ci && npm run build:production"
   }
