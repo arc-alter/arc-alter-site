@@ -41,8 +41,10 @@ const walk = (dir) => {
       continue;
     }
     const text = fs.readFileSync(full, "utf8");
-    if (text.includes("noindex") || text.includes("apps.grok.bot")) {
-      forbidden.push(path.relative(dist, full));
+    const relative = path.relative(dist, full);
+    const allowsNoindex = relative === "404.html";
+    if ((!allowsNoindex && text.includes("noindex")) || text.includes("apps.grok.bot")) {
+      forbidden.push(relative);
     }
   }
 };

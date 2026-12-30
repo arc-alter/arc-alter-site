@@ -6,8 +6,15 @@
     aria-haspopup="dialog"
     aria-controls="chat-dialog"
     aria-expanded="false"
+    aria-label="Ask Arc Alter (AI assistant)"
   >
-    Ask Arc Alter (AI assistant)
+    <span class="chat-launcher-label">Ask Arc Alter (AI assistant)</span>
+    <svg class="chat-launcher-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M5 4.75A2.75 2.75 0 0 1 7.75 2h8.5A2.75 2.75 0 0 1 19 4.75v7.5A2.75 2.75 0 0 1 16.25 15H11l-4.2 3.15A.75.75 0 0 1 5.6 17.5V15A2.75 2.75 0 0 1 5 12.25v-7.5Z"
+      ></path>
+    </svg>
   </button>
 
   <div class="chat-dialog" id="chat-dialog" data-chat-dialog hidden>
@@ -22,14 +29,17 @@
         <h2 id="chat-title">Ask Arc Alter (AI assistant)</h2>
         <button class="chat-close" type="button" data-chat-close aria-label="Close assistant">Close</button>
       </div>
-      <p class="chat-note" id="chat-note">
-        Answers may be imperfect. For project details, use the
-        <a href="/contact">contact form</a>
-        or write to
-        <a href="mailto:hello@arcalter.com">hello@arcalter.com</a>.
-      </p>
+      <div class="chat-note" id="chat-note">
+        <p>
+          This AI assistant answers from Arc Alter’s published information. For project details, use the
+          <a href="/contact">contact form</a>
+          or write to
+          <a href="mailto:hello@arcalter.com">hello@arcalter.com</a>.
+        </p>
+        <p>Messages are not stored.</p>
+      </div>
       <div class="chat-log" data-chat-log role="log" aria-live="polite" aria-relevant="additions"></div>
-      <p class="chat-status" data-chat-status role="status" aria-live="polite"></p>
+      <p class="chat-status" data-chat-status></p>
       <form class="chat-form" data-chat-form>
         <label class="chat-label" for="chat-input">Your question</label>
         <textarea
@@ -41,7 +51,7 @@
           placeholder="Ask about services, process, or how to start."
         ></textarea>
         <div class="chat-actions">
-          <button class="button button-primary" type="submit">Send</button>
+          <button class="button button-primary" type="submit" data-chat-send>Send</button>
           <a class="button button-secondary" href="/contact">Contact the studio</a>
         </div>
       </form>
@@ -60,8 +70,10 @@
     const status = root.querySelector("[data-chat-status]");
     const form = root.querySelector("[data-chat-form]");
     const input = root.querySelector("[data-chat-input]");
+    const sendBtn = root.querySelector("[data-chat-send]");
     const history: { role: "user" | "assistant"; content: string }[] = [];
     let lastFocus: HTMLElement | null = null;
+    let pending = false;
 
     const focusableSelector = 'a[href], button:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -82,9 +94,18 @@
       if (!(log instanceof HTMLElement)) return;
       const item = document.createElement("p");
       item.className = `chat-bubble chat-${role}`;
-      item.textContent = text;
+      const speaker = document.createElement("span");
+      speaker.className = "visually-hidden";
+      speaker.textContent = role === "user" ? "You: " : "AI assistant: ";
+      item.append(speaker, document.createTextNode(text));
       log.append(item);
       log.scrollTop = log.scrollHeight;
+    };
+
+    const setPending = (value: boolean) => {
+      pending = value;
+      if (sendBtn instanceof HTMLButtonElement) sendBtn.disabled = value;
+      if (input instanceof HTMLTextAreaElement) input.readOnly = value;
     };
 
     openBtn?.addEventListener("click", () => setOpen(true));
@@ -115,10 +136,12 @@
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (pending) return;
       if (!(input instanceof HTMLTextAreaElement) || !(status instanceof HTMLElement)) return;
       const message = input.value.trim();
       if (!message) return;
 
+      setPending(true);
       addMessage("user", message);
       history.push({ role: "user", content: message });
       input.value = "";
@@ -137,12 +160,15 @@
           "The assistant cannot answer right now. Use the contact form, or write to hello@arcalter.com.";
         addMessage("assistant", reply);
         history.push({ role: "assistant", content: reply });
-        status.textContent = reply;
+        status.textContent = "";
       } catch {
         const reply =
           "The assistant cannot answer right now. Use the contact form, or write to hello@arcalter.com.";
         addMessage("assistant", reply);
-        status.textContent = reply;
+        status.textContent = "";
+      } finally {
+        setPending(false);
+        if (input instanceof HTMLTextAreaElement) input.focus();
       }
     });
   }

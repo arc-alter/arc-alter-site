@@ -9,6 +9,8 @@ interface Props {
   title: string;
   description: string;
   path?: string;
+  noCanonical?: boolean;
+  noindex?: boolean;
 }
 
 const fonts = [
@@ -17,7 +19,7 @@ const fonts = [
   { href: "/fonts/jetbrains-mono-latin.woff2", family: "JetBrains Mono", weight: "400 600" },
 ];
 
-const { title, description, path = Astro.url.pathname } = Astro.props;
+const { title, description, path = Astro.url.pathname, noCanonical = false, noindex = false } = Astro.props;
 const canonicalPath = path === "/" ? "/" : path.replace(/\/$/, "");
 const canonical = new URL(canonicalPath, SITE_URL).href;
 const ogImage = new URL("/og-default.png", SITE_URL).href;
@@ -97,8 +99,8 @@ const jsonLd = JSON.stringify({
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {!SITE_INDEXING && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
+    {(!SITE_INDEXING || noindex) && <meta name="robots" content="noindex" />}
+    {!noCanonical && <link rel="canonical" href={canonical} />}
 
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -113,11 +115,11 @@ const jsonLd = JSON.stringify({
     <meta property="og:site_name" content="Arc Alter" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noCanonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Arc Alter — Small business websites, branding, and AI tools." />
+    <meta property="og:image:alt" content="A digital studio for web, brand, and AI." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
