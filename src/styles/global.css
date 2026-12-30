@@ -277,15 +277,9 @@ p {
   color: var(--aa-accent-text);
 }
 
-.nav-panel a.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: stretch;
+.nav-panel .button {
   margin-top: 1rem;
-  padding: 0.7rem 1.2rem;
-  border-bottom: 0;
-  text-align: center;
+  width: stretch;
 }
 
 @media (min-width: 880px) {
@@ -1085,7 +1079,6 @@ a.button-primary:active,
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
-    align-items: start;
   }
 }
 
@@ -1509,21 +1502,6 @@ a.button-primary:active,
 }
 
 @media (max-width: 600px) {
-  .contact-layout {
-    padding-bottom: 6.5rem;
-  }
-
-  .form {
-    margin-bottom: 4.5rem;
-    padding-right: 4.75rem;
-  }
-
-  .form .button,
-  .cta-inner .button,
-  .button-row .button {
-    max-width: calc(100% - 4.25rem);
-  }
-
   .chat-launcher {
     width: 52px;
     height: 52px;

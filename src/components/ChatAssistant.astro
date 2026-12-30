@@ -116,10 +116,25 @@
         if (away) openBtn.setAttribute("aria-hidden", "true");
         else openBtn.removeAttribute("aria-hidden");
       };
-      const observer = new IntersectionObserver((entries) => {
-        setAway(entries.some((entry) => entry.isIntersecting));
-      });
+      const overlapsLauncher = () => {
+        if (openBtn.classList.contains("is-away")) {
+          const footerBox = footer.getBoundingClientRect();
+          return footerBox.top < window.innerHeight && footerBox.bottom > window.innerHeight - 80;
+        }
+        const buttonBox = openBtn.getBoundingClientRect();
+        const footerBox = footer.getBoundingClientRect();
+        return !(
+          buttonBox.right < footerBox.left ||
+          buttonBox.left > footerBox.right ||
+          buttonBox.bottom < footerBox.top ||
+          buttonBox.top > footerBox.bottom
+        );
+      };
+      const syncLauncher = () => setAway(overlapsLauncher());
+      const observer = new IntersectionObserver(() => syncLauncher());
       observer.observe(footer);
+      window.addEventListener("scroll", syncLauncher, { passive: true });
+      window.addEventListener("resize", syncLauncher);
     }
 
     openBtn?.addEventListener("click", () => setOpen(true));
