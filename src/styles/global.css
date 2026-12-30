@@ -1507,6 +1507,13 @@ a.button-primary:active,
 
   .form {
     margin-bottom: 4.5rem;
+    padding-right: 4.75rem;
+  }
+
+  .form .button,
+  .cta-inner .button,
+  .button-row .button {
+    max-width: calc(100% - 4.25rem);
   }
 
   .chat-launcher {
