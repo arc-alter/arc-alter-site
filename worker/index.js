@@ -26,6 +26,10 @@ const PRIVACY_REPLY =
   "Arc Alter’s assistants answer from approved material provided by the client. On this site, assistant messages are processed through Cloudflare Workers AI and are not stored.";
 const DISCOUNT_REPLY =
   "Military discount: 15% off for active-duty service members, veterans, and military spouses.";
+const TIMELINE_REPLY =
+  "Each project’s schedule depends on its scope. Use the contact form at /contact or write to hello@arcalter.com to plan your project.";
+const PERSON_REPLY =
+  "I’m Arc Alter’s AI assistant. To reach the studio, use the contact form at /contact or write to hello@arcalter.com.";
 
 const SYSTEM_PROMPT = `You are the Arc Alter site assistant, an AI demo. You are not a person and must never claim to be human.
 Answer only from the approved Arc Alter material below. Use plain English and US spelling.
@@ -35,6 +39,8 @@ Do not apologize. Do not say “As an AI”, “I’m sorry”, “I don’t hav
 Do not claim that answers are accurate, complete, private, or secure. Do not make accuracy or security guarantees.
 Do not invent prices, timelines, response-time promises, clients, testimonials, statistics, discounts, or guarantees.
 If asked about price, budget, or cost, reply exactly: ${PRICING_REPLY}
+If asked about delivery, timeline, schedule, or how fast or how long a project takes, reply exactly: ${TIMELINE_REPLY}
+If asked whether you are a real person, a human, or a bot, reply exactly: ${PERSON_REPLY}
 If asked about a large foundation, large nonprofit, enterprise, or any organization outside the studio’s audience, reply exactly: ${AUDIENCE_REPLY}
 If asked about training, data use, privacy, or whether messages are stored, reply exactly: ${PRIVACY_REPLY}
 If asked about a military discount, reply exactly: ${DISCOUNT_REPLY}
@@ -152,6 +158,12 @@ function scriptedReply(message) {
   }
   if (/\b(price|pricing|cost|how much|quote)\b/.test(text)) {
     return PRICING_REPLY;
+  }
+  if (/\b(how fast|how long|timeline|delivery|deliver|turnaround|schedule)\b/.test(text)) {
+    return TIMELINE_REPLY;
+  }
+  if (/\b(real person|are you (a )?(human|person|bot|ai)|talking to (a )?(person|human))\b/.test(text)) {
+    return PERSON_REPLY;
   }
   if (/\b(military|veteran|veterans|spouse|spouses)\b/.test(text) && /\bdiscount\b/.test(text)) {
     return DISCOUNT_REPLY;
