@@ -25,6 +25,7 @@ Approved material:
 ${KNOWLEDGE}`;
 
 const memoryUsage = { day: "", neurons: 0, messages: 0 };
+const memoryWindows = new Map();
 
 function utcDay() {
   return new Date().toISOString().slice(0, 10);
@@ -92,24 +93,34 @@ async function settleUsage(actualNeurons) {
 
 async function allowWindow(key, limit) {
   const windowId = Math.floor(Date.now() / 60000);
-  const request = new Request(`https://arcalter-usage.internal/rate/${key}/${windowId}`);
-  let count = 0;
+  const memoryKey = `${key}:${windowId}`;
+  const memoryCount = memoryWindows.get(memoryKey) || 0;
+  if (memoryCount >= limit) return false;
+
+  const request = new Request(`https://arcalter-usage.internal/rate/${encodeURIComponent(key)}/${windowId}`);
+  let count = memoryCount;
   try {
     const cached = await caches.default.match(request);
-    if (cached) count = Number(await cached.text()) || 0;
+    if (cached) count = Math.max(count, Number(await cached.text()) || 0);
   } catch {
-    count = 0;
+    count = memoryCount;
   }
-  if (count >= limit) return false;
+  if (count >= limit) {
+    memoryWindows.set(memoryKey, count);
+    return false;
+  }
+
+  const next = count + 1;
+  memoryWindows.set(memoryKey, next);
   try {
     await caches.default.put(
       request,
-      new Response(String(count + 1), {
+      new Response(String(next), {
         headers: { "Cache-Control": "max-age=120" },
       }),
     );
   } catch {
-    // If the cache write fails, the Workers rate limiting binding still applies.
+    // The isolate counter still applies for this Worker instance.
   }
   return true;
 }
