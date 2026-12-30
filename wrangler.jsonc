@@ -12,6 +12,12 @@
   "ai": {
     "binding": "AI"
   },
+  "kv_namespaces": [
+    {
+      "binding": "CHAT_USAGE",
+      "id": "1e1e0625dc7c4b98aabc78e4379bcb55"
+    }
+  ],
   "ratelimits": [
     {
       "name": "CHAT_RATE_LIMITER",

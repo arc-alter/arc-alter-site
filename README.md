@@ -24,7 +24,7 @@ npm run build:production
 
 The Worker serves those static assets and handles `POST /api/chat` with Workers AI. Local `astro preview` does not run that API. After a production build, use `npx wrangler dev` to exercise the assistant.
 
-The assistant is capped at 6,000 Workers AI neurons per UTC day, 400 messages per day, 6 requests per IP per minute, and 12 requests site-wide per minute. Chat text is not stored.
+The assistant uses a global Workers KV counter for the daily cap. The hard limits are 6,000 Workers AI neurons and 400 messages per UTC day. Because KV is eventually consistent, the Worker stops at 5,250 neurons or 350 messages. It also limits traffic to 6 requests per IP per minute and 12 requests site-wide per minute. Chat text is not stored. If the KV read or write fails, the assistant returns the contact fallback and does not continue.
 
 ## Deploy
 

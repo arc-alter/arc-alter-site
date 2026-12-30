@@ -6,7 +6,10 @@ const MAX_OUTPUT_TOKENS = 160;
 const MAX_HISTORY_MESSAGES = 6;
 const DAILY_NEURON_CAP = 6000;
 const DAILY_MESSAGE_CAP = 400;
+const EFFECTIVE_NEURON_CAP = 5250;
+const EFFECTIVE_MESSAGE_CAP = 350;
 const RESERVE_NEURONS = 12;
+const USAGE_TTL_SECONDS = 172800;
 const NEURONS_PER_M_INPUT = 1542;
 const NEURONS_PER_M_OUTPUT = 10158;
 
@@ -24,71 +27,42 @@ Keep replies short.
 Approved material:
 ${KNOWLEDGE}`;
 
-const memoryUsage = { day: "", neurons: 0, messages: 0 };
 const memoryWindows = new Map();
 
 function utcDay() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function usageRequest(origin, day) {
-  return new Request(`${origin}/__arc-usage/daily/${day}`);
+function usageKey(day = utcDay()) {
+  return `chat-usage:${day}`;
 }
 
-async function readUsage(origin) {
-  const day = utcDay();
-  if (memoryUsage.day !== day) {
-    memoryUsage.day = day;
-    memoryUsage.neurons = 0;
-    memoryUsage.messages = 0;
-  }
-
-  try {
-    const cached = await caches.default.match(usageRequest(origin, day));
-    if (cached) {
-      const data = await cached.json();
-      memoryUsage.neurons = Math.max(memoryUsage.neurons, Number(data.neurons) || 0);
-      memoryUsage.messages = Math.max(memoryUsage.messages, Number(data.messages) || 0);
-    }
-  } catch {
-    // Keep the isolate counter if the Cache API is unavailable.
-  }
-
-  return memoryUsage;
+function parseUsage(raw) {
+  if (!raw) return { messages: 0, neurons: 0 };
+  const data = JSON.parse(raw);
+  return {
+    messages: Math.max(0, Number(data.messages) || 0),
+    neurons: Math.max(0, Number(data.neurons) || 0),
+  };
 }
 
-async function writeUsage(origin) {
-  try {
-    await caches.default.put(
-      usageRequest(origin, memoryUsage.day),
-      new Response(JSON.stringify({ neurons: memoryUsage.neurons, messages: memoryUsage.messages }), {
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "max-age=86400",
-        },
-      }),
-    );
-  } catch {
-    // The isolate counter still applies for this Worker instance.
-  }
+function underCap(usage) {
+  return usage.messages < EFFECTIVE_MESSAGE_CAP && usage.neurons + RESERVE_NEURONS <= EFFECTIVE_NEURON_CAP;
 }
 
-async function reserveUsage(origin) {
-  const current = await readUsage(origin);
-  if (current.messages >= DAILY_MESSAGE_CAP || current.neurons + RESERVE_NEURONS > DAILY_NEURON_CAP) {
-    return false;
-  }
-  current.neurons += RESERVE_NEURONS;
-  current.messages += 1;
-  await writeUsage(origin);
-  return true;
+async function readUsage(env) {
+  if (!env.CHAT_USAGE) throw new Error("CHAT_USAGE binding is missing");
+  const raw = await env.CHAT_USAGE.get(usageKey(), { cacheTtl: 30 });
+  return parseUsage(raw);
 }
 
-async function settleUsage(origin, actualNeurons) {
-  const current = await readUsage(origin);
-  const used = Math.max(0, Number(actualNeurons) || 0);
-  current.neurons = Math.max(0, current.neurons - RESERVE_NEURONS + used);
-  await writeUsage(origin);
+async function recordUsage(env, neurons) {
+  const current = await readUsage(env);
+  const next = {
+    messages: current.messages + 1,
+    neurons: current.neurons + Math.max(0, Number(neurons) || 0),
+  };
+  await env.CHAT_USAGE.put(usageKey(), JSON.stringify(next), { expirationTtl: USAGE_TTL_SECONDS });
 }
 
 async function allowWindow(origin, key, limit) {
@@ -233,8 +207,13 @@ async function handleChat(request, env) {
     if (!success) return fallback(429);
   }
 
-  const reserved = await reserveUsage(origin);
-  if (!reserved) return fallback(429);
+  let usage;
+  try {
+    usage = await readUsage(env);
+  } catch {
+    return fallback(503);
+  }
+  if (!underCap(usage)) return fallback(429);
 
   try {
     const history = sanitizeHistory(payload.history);
@@ -244,14 +223,14 @@ async function handleChat(request, env) {
       temperature: 0.2,
     });
     const reply = extractReply(result);
-    if (!reply) {
-      await settleUsage(origin, RESERVE_NEURONS);
-      return fallback(502);
+    if (!reply) return fallback(502);
+    try {
+      await recordUsage(env, estimateNeurons(result.usage, reply));
+    } catch {
+      return fallback(503);
     }
-    await settleUsage(origin, estimateNeurons(result.usage, reply));
     return json({ ok: true, reply });
   } catch {
-    await settleUsage(origin, 0);
     return fallback(502);
   }
 }
