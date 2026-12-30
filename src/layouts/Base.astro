@@ -21,7 +21,7 @@ const canonicalPath = path === "/" ? "/" : path.replace(/\/$/, "");
 const canonical = new URL(canonicalPath, SITE_URL).href;
 const ogImage = new URL("/og-default.png", SITE_URL).href;
 const logoUrl = new URL("/icon-512.png", SITE_URL).href;
-const fullTitle = title === "Arc Alter" ? "Arc Alter — Small business websites, branding, and AI tools" : `${title} · Arc Alter`;
+const fullTitle = title === "Arc Alter" ? "Arc Alter — A digital studio for web, brand, and AI" : `${title} · Arc Alter`;
 const fontFaceCss = fonts
   .map(
     (font) => `@font-face{font-family:"${font.family}";src:url("${font.href}") format("woff2");font-weight:${font.weight};font-style:normal;font-display:swap;}`,
