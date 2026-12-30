@@ -1,4 +1,3 @@
-import { DurableObject } from "cloudflare:workers";
 import { KNOWLEDGE } from "./knowledge.js";
 
 const MODEL = "@cf/ibm-granite/granite-4.0-h-micro";
@@ -25,54 +24,70 @@ Keep replies short.
 Approved material:
 ${KNOWLEDGE}`;
 
-export class DailyUsage extends DurableObject {
-  constructor(ctx, env) {
-    super(ctx, env);
-    this.ctx.storage.sql.exec(`
-      CREATE TABLE IF NOT EXISTS usage (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        day TEXT NOT NULL,
-        neurons REAL NOT NULL,
-        messages INTEGER NOT NULL
-      )
-    `);
+const memoryUsage = { day: "", neurons: 0, messages: 0 };
+
+function utcDay() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function usageRequest(day) {
+  return new Request(`https://arcalter-usage.internal/daily/${day}`);
+}
+
+async function readUsage() {
+  const day = utcDay();
+  if (memoryUsage.day !== day) {
+    memoryUsage.day = day;
+    memoryUsage.neurons = 0;
+    memoryUsage.messages = 0;
   }
 
-  today() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  read() {
-    const day = this.today();
-    const row = this.ctx.storage.sql.exec("SELECT day, neurons, messages FROM usage WHERE id = 1").toArray()[0];
-    if (!row || row.day !== day) {
-      this.ctx.storage.sql.exec(
-        "INSERT INTO usage (id, day, neurons, messages) VALUES (1, ?, 0, 0) ON CONFLICT(id) DO UPDATE SET day = excluded.day, neurons = 0, messages = 0",
-        day,
-      );
-      return { day, neurons: 0, messages: 0 };
+  try {
+    const cached = await caches.default.match(usageRequest(day));
+    if (cached) {
+      const data = await cached.json();
+      memoryUsage.neurons = Math.max(memoryUsage.neurons, Number(data.neurons) || 0);
+      memoryUsage.messages = Math.max(memoryUsage.messages, Number(data.messages) || 0);
     }
-    return { day: row.day, neurons: Number(row.neurons), messages: Number(row.messages) };
+  } catch {
+    // Keep the isolate counter if the Cache API is unavailable.
   }
 
-  reserve() {
-    const current = this.read();
-    if (current.messages >= DAILY_MESSAGE_CAP || current.neurons + RESERVE_NEURONS > DAILY_NEURON_CAP) {
-      return { ok: false, ...current };
-    }
-    this.ctx.storage.sql.exec(
-      "UPDATE usage SET neurons = neurons + ?, messages = messages + 1 WHERE id = 1",
-      RESERVE_NEURONS,
+  return memoryUsage;
+}
+
+async function writeUsage() {
+  try {
+    await caches.default.put(
+      usageRequest(memoryUsage.day),
+      new Response(JSON.stringify({ neurons: memoryUsage.neurons, messages: memoryUsage.messages }), {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "max-age=86400",
+        },
+      }),
     );
-    return { ok: true, reserved: RESERVE_NEURONS };
+  } catch {
+    // The isolate counter still applies for this Worker instance.
   }
+}
 
-  settle(actualNeurons) {
-    const used = Math.max(0, Number(actualNeurons) || 0);
-    const delta = used - RESERVE_NEURONS;
-    this.ctx.storage.sql.exec("UPDATE usage SET neurons = MAX(0, neurons + ?) WHERE id = 1", delta);
-    return this.read();
+async function reserveUsage() {
+  const current = await readUsage();
+  if (current.messages >= DAILY_MESSAGE_CAP || current.neurons + RESERVE_NEURONS > DAILY_NEURON_CAP) {
+    return false;
   }
+  current.neurons += RESERVE_NEURONS;
+  current.messages += 1;
+  await writeUsage();
+  return true;
+}
+
+async function settleUsage(actualNeurons) {
+  const current = await readUsage();
+  const used = Math.max(0, Number(actualNeurons) || 0);
+  current.neurons = Math.max(0, current.neurons - RESERVE_NEURONS + used);
+  await writeUsage();
 }
 
 function json(body, status = 200) {
@@ -134,16 +149,6 @@ function extractReply(result) {
 }
 
 async function handleChat(request, env) {
-  if (request.method === "OPTIONS") {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        Allow: "POST",
-        "Cache-Control": "no-store",
-      },
-    });
-  }
-
   if (request.method !== "POST") {
     return json({ ok: false, error: "Method not allowed." }, 405);
   }
@@ -183,17 +188,15 @@ async function handleChat(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   if (env.CHAT_RATE_LIMITER) {
     const { success } = await env.CHAT_RATE_LIMITER.limit({ key: ip });
-    if (!success) {
-      return fallback(429);
-    }
+    if (!success) return fallback(429);
+  }
+  if (env.CHAT_SITE_LIMITER) {
+    const { success } = await env.CHAT_SITE_LIMITER.limit({ key: "site-chat" });
+    if (!success) return fallback(429);
   }
 
-  const usageId = env.DAILY_USAGE.idFromName("global");
-  const usage = env.DAILY_USAGE.get(usageId);
-  const reserved = await usage.reserve();
-  if (!reserved.ok) {
-    return fallback(429);
-  }
+  const reserved = await reserveUsage();
+  if (!reserved) return fallback(429);
 
   try {
     const history = sanitizeHistory(payload.history);
@@ -204,13 +207,13 @@ async function handleChat(request, env) {
     });
     const reply = extractReply(result);
     if (!reply) {
-      await usage.settle(RESERVE_NEURONS);
+      await settleUsage(RESERVE_NEURONS);
       return fallback(502);
     }
-    await usage.settle(estimateNeurons(result.usage, reply));
+    await settleUsage(estimateNeurons(result.usage, reply));
     return json({ ok: true, reply });
   } catch {
-    await usage.settle(0);
+    await settleUsage(0);
     return fallback(502);
   }
 }

@@ -20,20 +20,14 @@
         "limit": 6,
         "period": 60
       }
-    }
-  ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "name": "DAILY_USAGE",
-        "class_name": "DailyUsage"
-      }
-    ]
-  },
-  "migrations": [
+    },
     {
-      "tag": "v1-daily-usage",
-      "new_sqlite_classes": ["DailyUsage"]
+      "name": "CHAT_SITE_LIMITER",
+      "namespace_id": "2602",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
     }
   ],
   "build": {

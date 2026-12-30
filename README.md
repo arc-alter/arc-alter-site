@@ -24,6 +24,8 @@ npm run build:production
 
 The Worker serves those static assets and handles `POST /api/chat` with Workers AI. Local `astro preview` does not run that API. After a production build, use `npx wrangler dev` to exercise the assistant.
 
+The assistant is capped at 6,000 Workers AI neurons per UTC day, 400 messages per day, 6 requests per IP per minute, and 12 requests site-wide per minute. Chat text is not stored.
+
 ## Deploy
 
 Cloudflare Workers Builds is connected to this repository. The dashboard build command is empty, so Wrangler runs the build from `wrangler.jsonc`:
