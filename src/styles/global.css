@@ -1565,22 +1565,38 @@ a.button-primary:active,
 
 @media (max-height: 500px) {
   .chat-dialog {
-    padding: 0.4rem;
+    padding: 0.35rem;
   }
 
   .chat-panel {
-    max-height: calc(100vh - 0.8rem);
-    max-height: calc(100dvh - 0.8rem);
-    padding: 0.65rem;
-    gap: 0.4rem;
+    max-height: calc(100vh - 0.7rem);
+    max-height: calc(100dvh - 0.7rem);
+    padding: 0.5rem 0.65rem;
+    gap: 0.3rem;
+  }
+
+  .chat-header h2 {
+    font-size: 0.9rem;
+  }
+
+  .chat-close {
+    min-height: 2.15rem;
   }
 
   .chat-note {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
+  }
+
+  .chat-log {
+    min-height: 3.25rem;
+  }
+
+  .chat-form {
+    gap: 0.3rem;
   }
 
   .chat-form textarea {
-    min-height: 2.75rem;
+    min-height: 2.4rem;
   }
 }
 
