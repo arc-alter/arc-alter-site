@@ -1322,10 +1322,6 @@ a.button-primary:active,
   text-decoration: underline;
 }
 
-.page-shell {
-  padding-bottom: 5.5rem;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -1355,6 +1351,13 @@ a.button-primary:active,
   font-size: 0.9rem;
   cursor: pointer;
   box-shadow: 0 0 0 3px var(--aa-bg), 0 0 0 5px var(--aa-text);
+  transition: opacity 160ms ease, visibility 160ms ease;
+}
+
+.chat-launcher.is-away {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .chat-launcher-icon {
@@ -1506,10 +1509,6 @@ a.button-primary:active,
 }
 
 @media (max-width: 600px) {
-  .page-shell {
-    padding-bottom: 6.5rem;
-  }
-
   .contact-layout {
     padding-bottom: 6.5rem;
   }
@@ -1546,10 +1545,6 @@ a.button-primary:active,
 
   .chat-launcher-icon {
     display: block;
-  }
-
-  .site-footer {
-    padding-bottom: 5.5rem;
   }
 
   .chat-dialog {

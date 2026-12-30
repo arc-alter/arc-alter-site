@@ -108,6 +108,20 @@
       if (input instanceof HTMLTextAreaElement) input.readOnly = value;
     };
 
+    const footer = document.querySelector(".site-footer");
+    if (footer instanceof HTMLElement && openBtn instanceof HTMLButtonElement && "IntersectionObserver" in window) {
+      const setAway = (away: boolean) => {
+        openBtn.classList.toggle("is-away", away);
+        openBtn.toggleAttribute("inert", away);
+        if (away) openBtn.setAttribute("aria-hidden", "true");
+        else openBtn.removeAttribute("aria-hidden");
+      };
+      const observer = new IntersectionObserver((entries) => {
+        setAway(entries.some((entry) => entry.isIntersecting));
+      });
+      observer.observe(footer);
+    }
+
     openBtn?.addEventListener("click", () => setOpen(true));
     closeBtn?.addEventListener("click", () => setOpen(false));
 
