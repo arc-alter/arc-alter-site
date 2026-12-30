@@ -23,7 +23,7 @@ const PRICING_REPLY =
 const AUDIENCE_REPLY =
   "Arc Alter focuses on small businesses, startups, solopreneurs, and small nonprofits.";
 const PRIVACY_REPLY =
-  "Arc Alter’s assistants answer from approved material provided by the client. On this site, assistant messages are processed through Cloudflare Workers AI and are not stored.";
+  "Arc Alter’s assistants answer from the client’s own content. On this site, assistant messages are processed through Cloudflare Workers AI and are not stored.";
 const DISCOUNT_REPLY =
   "Military discount: 15% off for active-duty service members, veterans, and military spouses.";
 const TIMELINE_REPLY =
