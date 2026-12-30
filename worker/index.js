@@ -132,6 +132,7 @@ function json(body, status = 200) {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
+      "X-Arc-Chat": "rate-v3",
     },
   });
 }
